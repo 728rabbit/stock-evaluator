@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- SEO 基礎 -->
+<title>港股技術評估 | 買入賣出觀望建議價 | 免費港股分析工具</title>
+<meta name="description" content="免費港股技術評估工具，輸入港股編號即時獲取買入、賣出或觀望建議，包含建議買入價、止蝕價、目標價。基於 SMA20、成交量、RSI 三大指標，數據源騰訊財經。">
+<meta name="keywords" content="港股,股票分析,技術評估,買入價,賣出價,止蝕價,目標價,SMA,RSI,成交量,港股編號,免費股票工具">
+<meta name="author" content="港股技術評估">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://your-domain.github.io/stock-evaluator/">
+
+<!-- Open Graph（社交分享） -->
+<meta property="og:title" content="港股技術評估 | 買入賣出觀望建議價">
+<meta property="og:description" content="輸入港股編號，即時獲取買入/賣出/觀望建議同建議價位。基於 SMA20、成交量、RSI 三大指標。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://your-domain.github.io/stock-evaluator/">
+<meta property="og:locale" content="zh_HK">
+<meta property="og:site_name" content="港股技術評估">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="港股技術評估 | 買入賣出觀望建議價">
+<meta name="twitter:description" content="輸入港股編號，即時獲取買入/賣出/觀望建議同建議價位。">
+
+<!-- 結構化數據（Google 富媒體搜尋結果） -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "港股技術評估",
+  "description": "免費港股技術評估工具，輸入港股編號即時獲取買入、賣出或觀望建議，包含建議買入價、止蝕價、目標價。",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "HKD"
+  },
+  "inLanguage": "zh-HK"
+}
+</script>
+
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', 'PingFang HK', 'Microsoft JhengHei', sans-serif; }
+  body {
+    background: linear-gradient(160deg, #ffe8cc 0%, #ffd9b3 40%, #ffcba0 100%);
+    margin: 0; min-height: 100vh;
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 20px 16px;
+  }
+  .box {
+    max-width: 820px; width: 100%;
+    background: #fffef9;
+    border-radius: 36px;
+    box-shadow: 0 16px 48px rgba(180,120,40,0.25), 0 4px 12px rgba(180,120,40,0.15);
+    padding: 28px 28px 36px;
+    border: 5px solid #fff3d6;
+    position: relative;
+    overflow: hidden;
+  }
+  .box::before {
+    content: '⭐';
+    position: absolute; top: 14px; right: 22px;
+    font-size: 1.4rem; opacity: 0.5;
+    animation: twinkle 2s infinite;
+  }
+  .box::after {
+    content: '✨';
+    position: absolute; top: 50px; left: 18px;
+    font-size: 1.1rem; opacity: 0.4;
+    animation: twinkle 2.5s infinite 0.5s;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.2); }
+  }
+
+  h1 {
+    font-size: 1.9rem; color: #7a4a1a; margin: 0 0 6px;
+    font-weight: 900; letter-spacing: 1px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    text-shadow: 2px 2px 0 #ffe0b0;
+  }
+  h1 .badge {
+    background: linear-gradient(135deg, #ffb74d, #ff9800);
+    color: white; font-size: 0.72rem;
+    padding: 5px 14px; border-radius: 20px; font-weight: 700;
+    box-shadow: 0 3px 8px rgba(255,152,0,0.4);
+    text-shadow: none;
+  }
+  .sub {
+    color: #9a7a4a; font-size: 0.95rem; margin-bottom: 22px;
+    line-height: 1.5; font-weight: 500;
+  }
+
+  .input-row { display: flex; gap: 12px; margin-bottom: 18px; }
+  input {
+    flex: 1; padding: 16px 22px; font-size: 1.3rem;
+    border: 4px solid #ffcc80; border-radius: 24px;
+    outline: none; font-weight: 800; color: #7a4a1a;
+    background: #fffdf5; text-align: center;
+    transition: all 0.2s ease;
+    letter-spacing: 2px;
+  }
+  input:focus {
+    border-color: #ff9800; background: white;
+    box-shadow: 0 0 0 5px rgba(255,152,0,0.15);
+  }
+  button {
+    padding: 16px 34px; font-size: 1.2rem; font-weight: 800;
+    border: none; border-radius: 24px;
+    background: linear-gradient(135deg, #ffb74d, #ff9800);
+    color: white;
+    cursor: pointer; transition: all 0.2s ease;
+    white-space: nowrap;
+    box-shadow: 0 6px 0 #d97a00, 0 8px 16px rgba(255,152,0,0.3);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    display: flex; align-items: center; gap: 8px;
+  }
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 #d97a00, 0 10px 20px rgba(255,152,0,0.35);
+  }
+  button:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #d97a00, 0 4px 8px rgba(255,152,0,0.3);
+  }
+  button:disabled { opacity: 0.5; pointer-events: none; }
+
+  .status {
+    font-size: 0.9rem; color: #9a7a4a;
+    min-height: 22px; margin-bottom: 18px;
+    padding: 0 4px; text-align: center; font-weight: 500;
+  }
+  .status.error { color: #c0392b; font-weight: 700; }
+
+  .verdict {
+    border-radius: 28px; padding: 24px 26px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 18px;
+    border: 4px solid; position: relative; overflow: hidden;
+    transition: all 0.4s ease;
+  }
+  .verdict.buy {
+    background: linear-gradient(135deg, #e8f8e8 0%, #c8f0c8 100%);
+    border-color: #4caf50;
+    box-shadow: 0 8px 0 #2e7d32, 0 12px 24px rgba(76,175,80,0.25);
+  }
+  .verdict.hold {
+    background: linear-gradient(135deg, #fffbe8 0%, #fff3c4 100%);
+    border-color: #ffb74d;
+    box-shadow: 0 8px 0 #e6a000, 0 12px 24px rgba(255,183,77,0.25);
+  }
+  .verdict.sell {
+    background: linear-gradient(135deg, #ffe8e8 0%, #ffd0d0 100%);
+    border-color: #ef5350;
+    box-shadow: 0 8px 0 #c62828, 0 12px 24px rgba(239,83,80,0.25);
+  }
+  .verdict-character {
+    font-size: 4rem; line-height: 1;
+    animation: bounce 1.5s infinite;
+    flex-shrink: 0;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .verdict-body { flex: 1; }
+  .verdict-title {
+    font-size: 2.1rem; font-weight: 900; margin: 0 0 6px;
+    letter-spacing: 1px;
+  }
+  .verdict.buy .verdict-title { color: #1b5e20; }
+  .verdict.hold .verdict-title { color: #7a5a00; }
+  .verdict.sell .verdict-title { color: #8e1a1a; }
+  .verdict-sub {
+    font-size: 0.95rem; color: #4a5a6a; line-height: 1.6; font-weight: 600;
+  }
+
+  .price-advice {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .price-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fff8ec 100%);
+    border-radius: 24px;
+    padding: 18px 12px;
+    text-align: center;
+    border: 3px solid #ffe0a8;
+    box-shadow: 0 4px 0 #e0c080, 0 6px 12px rgba(180,140,80,0.15);
+    transition: all 0.2s ease;
+  }
+  .price-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 #e0c080, 0 10px 16px rgba(180,140,80,0.2);
+  }
+  .price-card .p-label {
+    font-size: 0.78rem; color: #9a7a4a; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .price-card .p-value {
+    font-size: 1.3rem; font-weight: 900; color: #7a4a1a;
+    letter-spacing: 0.5px;
+  }
+  .price-card .p-note {
+    font-size: 0.72rem; color: #b09a7a; margin-top: 4px; font-weight: 500;
+  }
+  .price-card.buy-price .p-value { color: #1b7a1b; }
+  .price-card.stop-price .p-value { color: #c0392b; }
+  .price-card.target-price .p-value { color: #1a5a9a; }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .metric-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fffdf8 100%);
+    border-radius: 24px;
+    padding: 18px 20px;
+    border: 3px solid #ffe8c8;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 0 #f0d8b0, 0 6px 12px rgba(180,140,80,0.1);
+    transition: all 0.2s ease;
+  }
+  .metric-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 #f0d8b0, 0 10px 18px rgba(180,140,80,0.15);
+  }
+  .metric-card.wide { grid-column: 1 / -1; }
+  .metric-card .card-accent {
+    position: absolute; top: 0; left: 0; width: 6px; height: 100%;
+    border-radius: 6px 0 0 6px;
+  }
+  .metric-card.up .card-accent { background: linear-gradient(180deg, #66bb6a, #43a047); }
+  .metric-card.down .card-accent { background: linear-gradient(180deg, #ef5350, #e53935); }
+  .metric-card.neutral .card-accent { background: linear-gradient(180deg, #ffb74d, #ffa000); }
+  .metric-card .card-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  }
+  .metric-card .card-icon {
+    font-size: 1.6rem; line-height: 1;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+  }
+  .metric-card .card-name { font-weight: 800; font-size: 0.92rem; color: #7a4a1a; }
+  .metric-card .card-value {
+    font-size: 1.35rem; font-weight: 900; color: #7a4a1a;
+    margin-bottom: 6px; letter-spacing: 0.3px;
+  }
+  .metric-card .card-value.up { color: #1b7a1b; }
+  .metric-card .card-value.down { color: #c0392b; }
+  .metric-card .card-value.neutral { color: #b8860b; }
+  .metric-card .card-plain {
+    font-size: 0.82rem; color: #9a8a6a; line-height: 1.55; font-weight: 500;
+  }
+
+  .bar-wrap {
+    margin: 10px 0 6px; height: 10px;
+    background: #f0e8d8; border-radius: 10px; overflow: hidden;
+    border: 2px solid #e8d8b8;
+  }
+  .bar-fill { height: 100%; border-radius: 10px; transition: width 0.5s ease; }
+  .bar-fill.up { background: linear-gradient(90deg, #66bb6a, #43a047); }
+  .bar-fill.down { background: linear-gradient(90deg, #ef5350, #e53935); }
+  .bar-fill.neutral { background: linear-gradient(90deg, #ffb74d, #ffa000); }
+
+  .score-card {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 22px;
+    background: linear-gradient(135deg, #fff8e1 0%, #fff3c4 100%);
+    border-radius: 24px; margin-bottom: 18px;
+    border: 3px solid #ffe0a8;
+    box-shadow: 0 4px 0 #e0c080;
+  }
+  .score-label {
+    font-weight: 800; color: #7a4a1a; font-size: 0.95rem;
+  }
+  .score-value {
+    font-weight: 900; font-size: 1.4rem; letter-spacing: 1px;
+  }
+  .score-value.positive { color: #1b7a1b; }
+  .score-value.negative { color: #c0392b; }
+  .score-value.zero { color: #b8860b; }
+
+  .disclaimer {
+    padding: 14px 18px;
+    background: linear-gradient(180deg, #fff8ec 0%, #fff3d6 100%);
+    border-radius: 18px; font-size: 0.8rem; color: #9a7a4a;
+    border-left: 6px solid #ffb74d; line-height: 1.65;
+    font-weight: 500;
+  }
+
+  @media (max-width: 640px) {
+    .metric-grid { grid-template-columns: 1fr; }
+    .price-advice { grid-template-columns: 1fr; }
+    .box { padding: 20px 16px 26px; border-radius: 28px; }
+    h1 { font-size: 1.5rem; }
+    .verdict-title { font-size: 1.6rem; }
+    .verdict-character { font-size: 3rem; }
+  }
+</style>
+</head>
+<body>
+<main class="box">
+  <header>
+    <h1>
+      🔍 股票小偵探
+      <span class="badge">騰訊數據</span>
+    </h1>
+    <p class="sub">輸入港股編號，偵探話你知：買定賣？</p>
+  </header>
+
+  <section aria-label="輸入股票編號">
+    <div class="input-row">
+      <input id="codeInput" type="text" placeholder="例如：700" value="700" maxlength="5" aria-label="港股編號">
+      <button id="goBtn">🔍 偵探吓</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite">輸入股票編號，然後撳「偵探吓」</div>
+  </section>
+
+  <!-- 結論 -->
+  <section aria-label="評估結論">
+    <div class="verdict hold" id="verdictBox">
+      <div class="verdict-character" id="vCharacter">🔍</div>
+      <div class="verdict-body">
+        <div class="verdict-title" id="vTitle">等待偵探</div>
+        <div class="verdict-sub" id="vSub">請輸入股票編號</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 建議價 -->
+  <section aria-label="建議價位">
+    <div class="price-advice">
+      <div class="price-card buy-price">
+        <div class="p-label">💰 建議買入價</div>
+        <div class="p-value" id="pBuy">—</div>
+        <div class="p-note">現價附近或回調時</div>
+      </div>
+      <div class="price-card stop-price">
+        <div class="p-label">🛑 止蝕價</div>
+        <div class="p-value" id="pStop">—</div>
+        <div class="p-note">跌穿呢個價要止蝕</div>
+      </div>
+      <div class="price-card target-price">
+        <div class="p-label">🎯 目標價</div>
+        <div class="p-value" id="pTarget">—</div>
+        <div class="p-note">短期參考目標</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 指標 -->
+  <section aria-label="技術指標">
+    <div class="metric-grid">
+      <div class="metric-card neutral" id="cardPrice">
+        <div class="card-accent"></div>
+        <div class="card-header"><span class="card-icon">💰</span><span class="card-name">現價</span></div>
+        <div class="card-value" id="mPrice">—</div>
+        <div class="card-plain">而家一股賣幾多錢。</div>
+      </div>
+
+      <div class="metric-card neutral" id="cardSma">
+        <div class="card-accent"></div>
+        <div class="card-header"><span class="card-icon">📊</span><span class="card-name">SMA20（20日移動平均線）</span></div>
+        <div class="card-value" id="mSma">—</div>
+        <div class="card-plain">過去20日收市價嘅平均數，好似「過去一個月嘅平均體溫」，用嚟睇趨勢。</div>
+      </div>
+
+      <div class="metric-card neutral" id="cardTrend">
+        <div class="card-accent"></div>
+        <div class="card-header"><span class="card-icon">🧭</span><span class="card-name">趨勢位置（現價 vs SMA20）</span></div>
+        <div class="card-value" id="mTrend">—</div>
+        <div class="card-plain">現價喺平均線上面，好似天氣好，偏升；喺下面，好似落雨，偏跌。</div>
+      </div>
+
+      <div class="metric-card neutral" id="cardVol">
+        <div class="card-accent"></div>
+        <div class="card-header"><span class="card-icon">📦</span><span class="card-name">成交量（最近5日平均）</span></div>
+        <div class="card-value" id="mVol">—</div>
+        <div class="card-plain">最近5日平均每日成交幾多手，反映有幾多人真金白銀買賣。</div>
+      </div>
+
+      <div class="metric-card neutral" id="cardVolSignal">
+        <div class="card-accent"></div>
+        <div class="card-header"><span class="card-icon">⚡</span><span class="card-name">量能變化（最近5日 vs 前5日）</span></div>
+        <div class="card-value" id="mVolSignal">—</div>
+        <div class="bar-wrap"><div class="bar-fill neutral" id="volBar" style="width: 50%;"></div></div>
+        <div class="card-plain">放量上漲好似拔河時大力啲，可信度高；縮量上漲就好似冇力咁，要小心。</div>
+      </div>
+
+      <div class="metric-card neutral" id="cardRsi">
+        <div class="card-accent"></div>
+        <div class="card-header"><span class="card-icon">😊</span><span class="card-name">RSI（14日相對強弱指標）</span></div>
+        <div class="card-value" id="mRsi">—</div>
+        <div class="bar-wrap"><div class="bar-fill neutral" id="rsiBar" style="width: 50%;"></div></div>
+        <div class="card-plain">0到100嘅「心情指數」。太高（>70）即係太興奮，可能回氣；太低（<30）即係太驚，可能反彈。</div>
+      </div>
+
+      <div class="metric-card neutral wide" id="cardRsiState">
+        <div class="card-accent"></div>
+        <div class="card-header"><span class="card-icon">🎯</span><span class="card-name">RSI 狀態</span></div>
+        <div class="card-value" id="mRsiState">—</div>
+        <div class="card-plain">超買 / 超賣 / 正常，直接話你知而家心情係點。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="score-card">
+    <span class="score-label">⭐ 綜合評分（趨勢 + 量能 + RSI，範圍 -3 到 +3）</span>
+    <span class="score-value zero" id="totalScore">—</span>
+  </div>
+
+  <footer class="disclaimer">
+    ⚠️ 呢個只係偵探遊戲，唔係真正嘅投資建議。股票可升可跌，買賣前一定要問大人同做功課！數據延遲約 15 分鐘。
+  </footer>
+</main>
+
+<script>
+(function() {
+  const codeInput = document.getElementById('codeInput');
+  const goBtn = document.getElementById('goBtn');
+  const statusEl = document.getElementById('status');
+  const verdictBox = document.getElementById('verdictBox');
+  const vCharacter = document.getElementById('vCharacter');
+  const vTitle = document.getElementById('vTitle');
+  const vSub = document.getElementById('vSub');
+  const pBuy = document.getElementById('pBuy');
+  const pStop = document.getElementById('pStop');
+  const pTarget = document.getElementById('pTarget');
+  const mPrice = document.getElementById('mPrice');
+  const mSma = document.getElementById('mSma');
+  const mTrend = document.getElementById('mTrend');
+  const mVol = document.getElementById('mVol');
+  const mVolSignal = document.getElementById('mVolSignal');
+  const mRsi = document.getElementById('mRsi');
+  const mRsiState = document.getElementById('mRsiState');
+  const totalScore = document.getElementById('totalScore');
+
+  const cardPrice = document.getElementById('cardPrice');
+  const cardSma = document.getElementById('cardSma');
+  const cardTrend = document.getElementById('cardTrend');
+  const cardVol = document.getElementById('cardVol');
+  const cardVolSignal = document.getElementById('cardVolSignal');
+  const cardRsi = document.getElementById('cardRsi');
+  const cardRsiState = document.getElementById('cardRsiState');
+  const volBar = document.getElementById('volBar');
+  const rsiBar = document.getElementById('rsiBar');
+
+  function toTencentHK(code) {
+    let c = code.trim().replace(/[^0-9]/g, '');
+    if (!c) return null;
+    while (c.length < 5) c = '0' + c;
+    return 'hk' + c;
+  }
+
+  function decodeGBK(buf) {
+    try { return new TextDecoder('gbk').decode(buf); }
+    catch (e) { return new TextDecoder('utf-8').decode(buf); }
+  }
+
+  function parseQuote(text) {
+    const m = text.match(/v_hk\d+="([^"]+)"/);
+    if (!m) return null;
+    const f = m[1].split('~');
+    if (f.length < 40) return null;
+    return { name: f[1], price: parseFloat(f[3]), prevClose: parseFloat(f[4]) };
+  }
+
+  function calcSMA(closes, period) {
+    if (closes.length < period) return null;
+    const s = closes.slice(-period);
+    return s.reduce((a, b) => a + b, 0) / period;
+  }
+
+  function calcRSI(closes, period = 14) {
+    if (closes.length < period + 1) return null;
+    let g = 0, l = 0;
+    for (let i = 1; i <= period; i++) {
+      const d = closes[i] - closes[i - 1];
+      if (d >= 0) g += d; else l += Math.abs(d);
+    }
+    let ag = g / period, al = l / period;
+    for (let i = period + 1; i < closes.length; i++) {
+      const d = closes[i] - closes[i - 1];
+      ag = (ag * (period - 1) + (d >= 0 ? d : 0)) / period;
+      al = (al * (period - 1) + (d < 0 ? Math.abs(d) : 0)) / period;
+    }
+    if (al === 0) return 100;
+    return 100 - (100 / (1 + ag / al));
+  }
+
+  function fetchKLineJSONP(hkCode, days) {
+    return new Promise((resolve, reject) => {
+      const cb = 'k_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+      const script = document.createElement('script');
+      script.src = `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${hkCode},day,,,${days},qfq&_callback=${cb}`;
+      window[cb] = d => { delete window[cb]; document.body.removeChild(script); resolve(d); };
+      script.onerror = () => { delete window[cb]; document.body.removeChild(script); reject(new Error('K線請求失敗')); };
+      document.body.appendChild(script);
+      setTimeout(() => { if (window[cb]) { delete window[cb]; if (script.parentNode) document.body.removeChild(script); reject(new Error('K線請求超時')); } }, 10000);
+    });
+  }
+
+  function setCardState(card, state) { card.className = 'metric-card ' + state; }
+  function setValueClass(el, cls) { el.className = 'card-value' + (cls ? ' ' + cls : ''); }
+
+  async function evaluate() {
+    const raw = codeInput.value.trim();
+    if (!raw) { statusEl.textContent = '請輸入股票編號'; statusEl.className = 'status error'; return; }
+    const hk = toTencentHK(raw);
+    if (!hk) { statusEl.textContent = '編號格式不正確'; statusEl.className = 'status error'; return; }
+
+    goBtn.disabled = true;
+    statusEl.textContent = '偵探搵緊 ' + hk + ' 嘅數據...';
+    statusEl.className = 'status';
+
+    try {
+      let qText;
+      try {
+        const r = await fetch(`https://qt.gtimg.cn/q=${hk}`);
+        qText = decodeGBK(await r.arrayBuffer());
+      } catch (e) {
+        qText = await new Promise((resolve, reject) => {
+          const cb = 'q_' + Date.now();
+          window[cb] = d => { delete window[cb]; resolve(d); };
+          const s = document.createElement('script');
+          s.src = `https://qt.gtimg.cn/q=${hk}&_callback=${cb}`;
+          s.onerror = () => { delete window[cb]; reject(new Error('報價請求失敗')); };
+          document.body.appendChild(s);
+          setTimeout(() => { if (window[cb]) { delete window[cb]; reject(new Error('報價超時')); } }, 8000);
+        });
+      }
+      const quote = parseQuote(qText);
+      if (!quote || isNaN(quote.price)) throw new Error('找不到該股票');
+
+      let kd;
+      try {
+        const r = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${hk},day,,,60,qfq`);
+        kd = await r.json();
+      } catch (e) {
+        kd = await fetchKLineJSONP(hk, 60);
+      }
+      const sd = kd?.data?.[hk];
+      const kl = sd?.qfqday || sd?.day;
+      if (!kl || kl.length < 25) throw new Error('歷史數據不足（少於25個交易日）');
+
+      const closes = kl.map(k => parseFloat(k[2])).filter(v => !isNaN(v));
+      const vols = kl.map(k => parseFloat(k[5])).filter(v => !isNaN(v));
+
+      const price = quote.price;
+      const sma = calcSMA(closes, 20);
+      const above = price > sma;
+      const recentVol = vols.slice(-5).reduce((a, b) => a + b, 0) / 5;
+      const prevVol = vols.slice(-10, -5).reduce((a, b) => a + b, 0) / 5;
+      const ratio = recentVol / prevVol;
+      const rsi = calcRSI(closes, 14);
+
+      const buyPrice = Math.round(price * 0.98 * 100) / 100;
+      const stopPrice = Math.round(price * 0.95 * 100) / 100;
+      const targetPrice = Math.round(price * 1.05 * 100) / 100;
+
+      pBuy.textContent = buyPrice.toFixed(2) + ' HKD';
+      pStop.textContent = stopPrice.toFixed(2) + ' HKD';
+      pTarget.textContent = targetPrice.toFixed(2) + ' HKD';
+
+      mPrice.textContent = price.toFixed(2) + ' HKD';
+      setCardState(cardPrice, 'neutral');
+
+      mSma.textContent = sma.toFixed(2) + ' HKD';
+      setCardState(cardSma, 'neutral');
+
+      const trendCls = above ? 'up' : 'down';
+      setValueClass(mTrend, trendCls);
+      mTrend.textContent = above ? '在 SMA20 上方 → 偏升' : '在 SMA20 下方 → 偏跌';
+      setCardState(cardTrend, trendCls);
+
+      mVol.textContent = (recentVol / 10000).toFixed(1) + '萬手（前5日：' + (prevVol / 10000).toFixed(1) + '萬手）';
+      setCardState(cardVol, 'neutral');
+
+      let volScore = 0, volText, volCls;
+      if (ratio > 1.15 && above) { volScore = 1; volText = '放量上漲（+' + ((ratio - 1) * 100).toFixed(0) + '%）→ 可信'; volCls = 'up'; }
+      else if (ratio > 1.15 && !above) { volScore = -1; volText = '放量下跌（+' + ((ratio - 1) * 100).toFixed(0) + '%）→ 兇猛'; volCls = 'down'; }
+      else if (ratio < 0.85 && above) { volScore = -1; volText = '縮量上漲（-' + ((1 - ratio) * 100).toFixed(0) + '%）→ 乏力'; volCls = 'down'; }
+      else if (ratio < 0.85 && !above) { volScore = 1; volText = '縮量下跌（-' + ((1 - ratio) * 100).toFixed(0) + '%）→ 賣壓弱'; volCls = 'up'; }
+      else { volScore = 0; volText = '量能平穩（' + ((ratio - 1) * 100).toFixed(0) + '%）→ 中性'; volCls = 'neutral'; }
+      setValueClass(mVolSignal, volCls);
+      mVolSignal.textContent = volText;
+      setCardState(cardVolSignal, volCls);
+      const volPct = Math.min(100, Math.max(0, ((ratio - 0.5) / 1.5) * 100));
+      volBar.style.width = volPct + '%';
+      volBar.className = 'bar-fill ' + volCls;
+
+      mRsi.textContent = rsi.toFixed(1);
+      const rsiPct = Math.min(100, Math.max(0, rsi));
+      rsiBar.style.width = rsiPct + '%';
+
+      let rsiScore = 0, rsiText, rsiCls;
+      if (rsi > 70) { rsiScore = -1; rsiText = '超買（>70）→ 小心回調'; rsiCls = 'down'; }
+      else if (rsi < 30) { rsiScore = 1; rsiText = '超賣（<30）→ 可能反彈'; rsiCls = 'up'; }
+      else { rsiScore = 0; rsiText = '正常（30–70）→ 中性'; rsiCls = 'neutral'; }
+      setValueClass(mRsiState, rsiCls);
+      mRsiState.textContent = rsiText;
+      setCardState(cardRsiState, rsiCls);
+      rsiBar.className = 'bar-fill ' + rsiCls;
+
+      const trendScore = above ? 1 : -1;
+      const total = trendScore + volScore + rsiScore;
+      totalScore.textContent = (total > 0 ? '+' : '') + total + ' / 3';
+      totalScore.className = 'score-value ' + (total > 0 ? 'positive' : total < 0 ? 'negative' : 'zero');
+
+      let type, character, title, sub;
+      if (total >= 1) {
+        type = 'buy'; character = '🚀'; title = '買入！';
+        sub = '偵探話：建議買入價 ' + buyPrice.toFixed(2) + ' HKD，止蝕價 ' + stopPrice.toFixed(2) + ' HKD';
+      } else if (total <= -1) {
+        type = 'sell'; character = '📉'; title = '賣出！';
+        sub = '偵探話：建議賣出價 ' + price.toFixed(2) + ' HKD，跌穿 ' + stopPrice.toFixed(2) + ' HKD 要止蝕';
+      } else {
+        type = 'hold'; character = '⏸️'; title = '觀望！';
+        sub = '偵探話：等股價跌到 ' + buyPrice.toFixed(2) + ' HKD 附近再考慮，或等信號清晰再行動';
+      }
+
+      if ((above && ratio < 0.85) || (!above && ratio > 1.15)) {
+        sub = '⚠️ 趨勢與成交量不配合，注意假突破風險';
+      }
+
+      verdictBox.className = 'verdict ' + type;
+      vCharacter.textContent = character;
+      vTitle.textContent = title;
+      vSub.textContent = sub;
+
+      statusEl.textContent = '✅ ' + quote.name + ' · 偵探完成（數據延遲約15分鐘）';
+      statusEl.className = 'status';
+
+    } catch (err) {
+      statusEl.textContent = '❌ ' + err.message;
+      statusEl.className = 'status error';
+      verdictBox.className = 'verdict hold';
+      vCharacter.textContent = '😵';
+      vTitle.textContent = '搵唔到';
+      vSub.textContent = err.message;
+    } finally {
+      goBtn.disabled = false;
+    }
+  }
+
+  goBtn.addEventListener('click', evaluate);
+  codeInput.addEventListener('keydown', e => { if (e.key === 'Enter') evaluate(); });
+})();
+</script>
+</body>
+</html>
